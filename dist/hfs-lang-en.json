@@ -1,0 +1,19 @@
+{
+    "translate": {
+        "mediaTags_root": "Filesystem root to clean",
+        "mediaTags_clean": "Clean removed files",
+        "mediaTags_clean_confirm": "Remove saved tags for files confirmed absent under this root? Unreadable directories are retained.",
+        "mediaTags_clean_result": "Removed {removed} records; retained {retained}.",
+        "mediaTags_invalid_root": "Choose a configured filesystem root",
+        "mediaTags_offline_root": "Root is offline or unreadable; no records were removed",
+        "mediaTags_label": "Media tags",
+        "mediaTags_placeholder": "Title, artist, album or genre",
+        "mediaTags_updating": "Updating media tags…",
+        "mediaTags_index_errors": "Some media files could not be indexed.",
+        "mediaTags_repeat": "Repeat search",
+        "mediaTags_invalid_search": "Enter tag text or a valid duration range (m:ss)",
+        "mediaTags_description": "Search audio files by tags and duration",
+        "mediaTags_duration_min": "Minimum duration",
+        "mediaTags_duration_max": "Maximum duration"
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "translate": {
+        "mediaTags_root": "Cartella da ripulire",
+        "mediaTags_clean": "Ripulisci i file rimossi",
+        "mediaTags_clean_confirm": "Rimuovere i tag salvati dei file che risultano assenti da questa cartella? I dati delle cartelle non leggibili vengono conservati.",
+        "mediaTags_clean_result": "Rimossi {removed} record; conservati {retained}.",
+        "mediaTags_invalid_root": "Scegli una cartella configurata",
+        "mediaTags_offline_root": "La cartella è scollegata o non leggibile; nessun record è stato rimosso",
+        "mediaTags_label": "Tag dei media",
+        "mediaTags_placeholder": "Titolo, artista, album o genere",
+        "mediaTags_updating": "Aggiornamento dei tag dei media…",
+        "mediaTags_index_errors": "Non è stato possibile indicizzare alcuni file multimediali.",
+        "mediaTags_repeat": "Ripeti ricerca",
+        "mediaTags_invalid_search": "Inserisci un testo o un intervallo di durata valido (m:ss)",
+        "mediaTags_description": "Cerca file audio per tag e durata",
+        "mediaTags_duration_min": "Durata minima",
+        "mediaTags_duration_max": "Durata massima"
+    }
+}
