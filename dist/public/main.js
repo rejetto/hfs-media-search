@@ -14,19 +14,27 @@
                 const current = ++request
                 try {
                     const next = await HFS.customRestCall(pluginId + ':get_status')
-                    // reconnect and notification requests may finish out of order
+                    // initial and reconnect requests may finish out of order
                     if (!disposed && current === request) { setStatus(next); setError('') }
                 }
                 catch (error) { if (!disposed && current === request) setError(t(error.message || String(error))) }
             }
             // subscribe before the initial read and resync after reconnecting to cover missed events
-            HFS.getNotifications('hfs-media-search', refresh).then(source => {
+            HFS.getNotifications('hfs-media-search', receive).then(source => {
                 if (disposed) return source.close()
                 events = source
                 events.addEventListener('open', refresh)
                 void refresh()
             })
             return () => { disposed = true; events?.close() }
+
+            function receive(name, next) {
+                if (disposed || name !== 'changed') return
+                // a pushed snapshot supersedes any HTTP response already in flight
+                request++
+                setStatus(next)
+                setError('')
+            }
         }, [])
         return h('div', { className: 'hfs-media-search', style: { width: '100%' } },
             h('input', { 'aria-label': t("mediaTags_label", "Media tags"), value: criteria.text || '',

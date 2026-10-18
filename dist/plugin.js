@@ -80,10 +80,7 @@ exports.init = async api => {
 
     return {
         customRest: {
-            get_status() {
-                // notification channels are public; expose no paths, tags or file counts here
-                return { busy, errors: Boolean(failures.size) }
-            },
+            get_status: getStatus,
             async clean({ root }, ctx) {
                 if (!api.ctxAdminAccess(ctx)) throw new ApiError(403)
                 const { t } = await api.i18n(ctx)
@@ -198,9 +195,15 @@ exports.init = async api => {
         if (notification || stopped) return
         notification = setTimeout(() => {
             notification = undefined
-            api.notifyClient('hfs-media-search', 'changed')
+            const status = getStatus()
+            api.notifyClient('hfs-media-search', 'changed', status)
         }, 500)
         notification.unref?.()
+    }
+
+    function getStatus() {
+        // notification channels are public; expose no paths, tags or file counts here
+        return { busy, errors: Boolean(failures.size) }
     }
 
     function isStorageFile(source) {
