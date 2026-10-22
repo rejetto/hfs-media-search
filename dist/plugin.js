@@ -159,7 +159,8 @@ exports.init = async api => {
                 catch (error) {
                     if (!stopped) {
                         failures.add(source)
-                        api.log("Cannot read media tags:", source, error.message)
+                        if (error.code !== 'ENOENT')
+                            api.log("Cannot read media tags:", source, error.message)
                     }
                 }
             }
