@@ -15,8 +15,11 @@ test('real HFS searches existing media tags with a persistent, permission-aware 
     const shared = join(cwd, 'files'), drive = join(cwd, 'external')
     await fs.mkdir(join(shared, 'sub'), { recursive: true })
     await fs.mkdir(drive)
-    await createAudio(join(shared, 'a.mp3'), { title: 'Midnight Current', artist: 'Orchestra Étoile', album: 'Blue Islands', genre: 'Ambient' }, 1.25)
-    await createAudio(join(shared, 'b.flac'), { title: 'Morning Tide', artist: 'River Quartet', album: 'Blue Islands', genre: 'Jazz' }, 3)
+    await createAudio(join(shared, 'a.mp3'), { title: 'Midnight Current', artist: 'Orchestra Étoile', album: 'Blue Islands', genre: 'Ambient', TBPM: '128', TKEY: 'Am' }, 1.25)
+    await createAudio(join(shared, 'b.flac'), { title: 'Morning Tide', artist: 'River Quartet', album: 'Blue Islands', genre: 'Jazz', BPM: '128.5', INITIALKEY: '8A' }, 3)
+    await createAudio(join(cwd, 'wav-tags.mp3'), { TBPM: '130', TKEY: 'Am' })
+    await createAudio(join(shared, 'f.wav'))
+    await embedWavId3(join(shared, 'f.wav'), join(cwd, 'wav-tags.mp3'))
     await createAudio(join(shared, 'sub/c.ogg'), { title: 'City Lights', artist: 'Circuit', album: 'Night Roads', genre: 'Electronic' })
     await createAudio(join(shared, 'd.opus'), { title: 'Opus Night', artist: 'Night Choir', album: 'Star Maps', genre: 'Choral' })
     await createAudio(join(shared, 'e.m4a'), { title: 'Glass Sky', artist: 'North Band', album: 'Star Maps', genre: 'Pop' })
@@ -49,6 +52,10 @@ Module._load = function(request, parent, ...rest) {
         while (!fs.existsSync(${JSON.stringify(join(cwd, 'release'))})) await new Promise(resolve => setTimeout(resolve, 10));
         const tags = await result.readTags(source);
         if (fs.existsSync(${JSON.stringify(join(cwd, 'legacy-records'))})) delete tags.duration;
+        if (fs.existsSync(${JSON.stringify(join(cwd, 'legacy-key-bpm'))})) {
+            delete tags.key;
+            delete tags.bpm;
+        }
         if (fs.existsSync(${JSON.stringify(join(cwd, 'hold-after'))})) {
             fs.writeFileSync(${JSON.stringify(join(cwd, 'parsed'))}, '');
             while (!fs.existsSync(${JSON.stringify(join(cwd, 'release-after'))})) await new Promise(resolve => setTimeout(resolve, 10));
@@ -59,6 +66,7 @@ Module._load = function(request, parent, ...rest) {
 `)
     const masks = { 'secret.mp3': { can_read: false }, 'hidden.mp3': { can_see: false } }
     await fs.writeFile(join(cwd, 'legacy-records'), '')
+    await fs.writeFile(join(cwd, 'legacy-key-bpm'), '')
     await fs.writeFile(join(cwd, 'config.yaml'), JSON.stringify({ port: 0, https_port: -1, listen_interface: '127.0.0.1',
         open_browser_at_start: false, log: '', error_log: '', directory_cache: 0, enable_plugins: [id, 'hash-index'],
         vfs: { children: [{ name: 'files', source: shared, masks }, { name: 'alias', source: shared, masks }, { name: 'drive', source: drive }] } }))
@@ -121,10 +129,33 @@ Module._load = function(request, parent, ...rest) {
         assert.deepEqual((await search({ maxDuration: '0' })).list, [])
         assert.equal(await reads(), before)
     })
+    await t.test('existing indexes refresh once for BPM and exact key searches across MP3, FLAC and WAV', async () => {
+        await fs.unlink(join(cwd, 'legacy-key-bpm'))
+        const before = await reads()
+        assert.deepEqual((await search('Midnight')).list.map(x => x.n), ['a.mp3'])
+        assert.equal(await reads(), before)
+        assert.deepEqual((await search({ key: 'Am' })).searchIncomplete, [id])
+        await idle()
+        assert.notEqual(await reads(), before)
+        const indexed = await reads()
+        for (const [criteria, expected] of [
+            [{ key: ' AM ' }, ['a.mp3', 'f.wav']],
+            [{ key: 'A' }, []],
+            [{ minBpm: 128, maxBpm: '128,5' }, ['a.mp3', 'b.flac']],
+            [{ key: 'am', minBpm: '130' }, ['f.wav']],
+            [{ text: 'Jazz', key: '8a', minBpm: '128.5', maxBpm: '128.5', minDuration: '3' }, ['b.flac']],
+        ]) {
+            const result = await search(criteria)
+            assert.deepEqual(result.list.map(x => x.n).sort(), expected)
+            assert.deepEqual(result.searchIncomplete, [])
+        }
+        assert.equal(await reads(), indexed)
+    })
     await t.test('criteria validation, ordinary name filters, ZIP and SSE preserve search semantics', async () => {
         for (const value of ['', '   ', 42, {}, null, [], { text: 1 }, { minDuration: -1 }, { minDuration: '1:60' },
             { minDuration: 'bad' }, { minDuration: '1:2' }, { minDuration: '999999999999999999' },
-            { minDuration: '2:00', maxDuration: '1:00' }]) await list({ pluginSearch: JSON.stringify({ [id]: value }) }, 400)
+            { minDuration: '2:00', maxDuration: '1:00' }, { key: 8 }, { minBpm: false }, { minBpm: -1 },
+            { minBpm: '128bpm' }, { minBpm: '130', maxBpm: '128' }]) await list({ pluginSearch: JSON.stringify({ [id]: value }) }, 400)
         assert.deepEqual((await search('Blue Islands', { search: 'b.flac' })).list.map(x => x.n), ['b.flac'])
         const pluginSearch = JSON.stringify({ [id]: 'Blue Islands' })
         const response = await fetch(base + '/files/?' + new URLSearchParams({ get: 'zip', pluginSearch }))
@@ -253,3 +284,17 @@ Module._load = function(request, parent, ...rest) {
         assert.fail('Timed out\n' + output)
     }
 })
+
+async function embedWavId3(wavPath, mp3Path) {
+    const wav = await fs.readFile(wavPath)
+    const mp3 = await fs.readFile(mp3Path)
+    // reuse FFmpeg's ID3 tag because its WAV writer has no ID3 option
+    assert.equal(mp3.toString('ascii', 0, 3), 'ID3')
+    const length = 10 + mp3.subarray(6, 10).reduce((size, byte) => size * 128 + byte, 0)
+    const chunk = Buffer.alloc(8 + length + length % 2)
+    chunk.write('id3 ')
+    chunk.writeUInt32LE(length, 4)
+    mp3.copy(chunk, 8, 0, length)
+    wav.writeUInt32LE(wav.length + chunk.length - 8, 4)
+    await fs.writeFile(wavPath, Buffer.concat([wav, chunk]))
+}

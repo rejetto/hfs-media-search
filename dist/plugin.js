@@ -1,4 +1,4 @@
-exports.description = "Search audio files by tags and duration"
+exports.description = "Search audio files by tags, duration, key and BPM"
 exports.version = 1
 exports.apiRequired = 14
 exports.repo = "rejetto/hfs-media-search"
@@ -38,10 +38,17 @@ exports.init = async api => {
             const { t } = await api.i18n(ctx)
             const criteria = typeof value === 'string' ? { text: value } : value
             if (!criteria || typeof criteria !== 'object' || Array.isArray(criteria)
-                || criteria.text !== undefined && typeof criteria.text !== 'string') invalid()
+                || criteria.text !== undefined && typeof criteria.text !== 'string'
+                || criteria.key !== undefined && typeof criteria.key !== 'string') invalid()
             const wanted = (criteria.text || '').trim().toLowerCase()
-            const min = duration(criteria.minDuration), max = duration(criteria.maxDuration)
-            if (!wanted && min === undefined && max === undefined || min !== undefined && max !== undefined && min > max) invalid()
+            const key = (criteria.key || '').trim().toLowerCase()
+            const minDuration = duration(criteria.minDuration), maxDuration = duration(criteria.maxDuration)
+            const minBpm = bpm(criteria.minBpm), maxBpm = bpm(criteria.maxBpm)
+            const filterBpm = minBpm !== undefined || maxBpm !== undefined
+            const filterDuration = minDuration !== undefined || maxDuration !== undefined
+            if (!wanted && !key && !filterBpm && !filterDuration
+                || minDuration !== undefined && maxDuration !== undefined && minDuration > maxDuration) invalid()
+            if (minBpm !== undefined && maxBpm !== undefined && minBpm > maxBpm) invalidBpm()
             return async node => {
                 if (!node.source || !supported(node.source) || nodeIsFolder(node) || !hasPermission(node, 'can_read', ctx)) return false
                 let source, stats
@@ -55,9 +62,19 @@ exports.init = async api => {
                 const record = await db.get(source)
                 if (sameVersion(record, stats) && 'duration' in record) {
                     if (wanted && !Object.values(record.tags).some(text => text.toLowerCase().includes(wanted))) return false
-                    if (min === undefined && max === undefined) return true
+                    // old records still answer existing filters while the new fields are indexed
+                    if ((key || filterBpm) && !('bpm' in record)) {
+                        enqueue(node.source)
+                        return undefined
+                    }
+                    if (key && record.key.toLowerCase() !== key) return false
+                    if (filterBpm && (record.bpm === null
+                        || minBpm !== undefined && record.bpm < minBpm
+                        || maxBpm !== undefined && record.bpm > maxBpm)) return false
+                    if (!filterDuration) return true
                     if (record.duration === null) return undefined
-                    return (min === undefined || record.duration >= min) && (max === undefined || record.duration <= max)
+                    return (minDuration === undefined || record.duration >= minDuration)
+                        && (maxDuration === undefined || record.duration <= maxDuration)
                 }
                 // retain the recognized filename when a symlink target has a different extension
                 enqueue(node.source)
@@ -72,8 +89,20 @@ exports.init = async api => {
                 return seconds
             }
 
+            function bpm(value) {
+                if (value === undefined || value === '') return undefined
+                if (typeof value === 'string' && /^\d+([.,]\d+)?$/.test(value))
+                    value = Number(value.replace(',', '.'))
+                if (!Number.isFinite(value) || value <= 0) invalidBpm()
+                return value
+            }
+
             function invalid() {
-                throw new ApiError(400, t("mediaTags_invalid_search", "Enter tag text or a valid duration range (m:ss)"))
+                throw new ApiError(400, t("mediaTags_invalid_search", "Enter a tag, key, BPM range or valid duration range (m:ss)"))
+            }
+
+            function invalidBpm() {
+                throw new ApiError(400, t("mediaTags_invalid_bpm", "Enter a valid BPM range using positive numbers"))
             }
         }
     })
@@ -175,8 +204,8 @@ exports.init = async api => {
         const before = await fs.stat(source)
         if (!before.isFile()) return
         const previous = await db.get(source)
-        // older records have no duration; refresh them once without discarding the persistent index
-        if (sameVersion(previous, before) && 'duration' in previous || stopped) return
+        // refresh older records once without discarding the persistent index
+        if (sameVersion(previous, before) && 'duration' in previous && 'bpm' in previous || stopped) return
         const metadata = await readTags(source)
         const after = await fs.stat(source)
         // a replacement or write during parsing must not publish tags for a different file version

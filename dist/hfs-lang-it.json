@@ -11,9 +11,13 @@
         "mediaTags_updating": "Aggiornamento dei tag dei media…",
         "mediaTags_index_errors": "Non è stato possibile indicizzare alcuni file multimediali.",
         "mediaTags_repeat": "Ripeti ricerca",
-        "mediaTags_invalid_search": "Inserisci un testo o un intervallo di durata valido (m:ss)",
-        "mediaTags_description": "Cerca file audio per tag e durata",
+        "mediaTags_invalid_search": "Inserisci un tag, una tonalità, un intervallo di BPM o un intervallo di durata valido (m:ss)",
+        "mediaTags_invalid_bpm": "Inserisci un intervallo di BPM valido usando numeri positivi",
+        "mediaTags_description": "Cerca file audio per tag, durata, tonalità e BPM",
         "mediaTags_duration_min": "Durata minima",
-        "mediaTags_duration_max": "Durata massima"
+        "mediaTags_duration_max": "Durata massima",
+        "mediaTags_key": "Tonalità",
+        "mediaTags_bpm_min": "BPM minimo",
+        "mediaTags_bpm_max": "BPM massimo"
     }
 }

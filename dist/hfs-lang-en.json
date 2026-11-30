@@ -11,9 +11,13 @@
         "mediaTags_updating": "Updating media tags…",
         "mediaTags_index_errors": "Some media files could not be indexed.",
         "mediaTags_repeat": "Repeat search",
-        "mediaTags_invalid_search": "Enter tag text or a valid duration range (m:ss)",
-        "mediaTags_description": "Search audio files by tags and duration",
+        "mediaTags_invalid_search": "Enter a tag, key, BPM range or valid duration range (m:ss)",
+        "mediaTags_invalid_bpm": "Enter a valid BPM range using positive numbers",
+        "mediaTags_description": "Search audio files by tags, duration, key and BPM",
         "mediaTags_duration_min": "Minimum duration",
-        "mediaTags_duration_max": "Maximum duration"
+        "mediaTags_duration_max": "Maximum duration",
+        "mediaTags_key": "Musical key",
+        "mediaTags_bpm_min": "Minimum BPM",
+        "mediaTags_bpm_max": "Maximum BPM"
     }
 }

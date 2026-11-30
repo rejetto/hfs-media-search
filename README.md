@@ -1,21 +1,21 @@
 # Media search for HFS
 
-Search audio files by their existing title, artist, album and genre tags, and by duration. Text matching is a case-insensitive substring within any of these fields. Filenames are a separate HFS search filter.
+Search audio files by their existing title, artist, album, genre, musical key and BPM tags, or by duration. Text matching is a case-insensitive substring within title, artist, album and genre. Filenames are a separate HFS search filter.
 
 Requires an HFS 3.4.0 development build with plugin-search and directory-cache subscriptions, plus Node.js 22 or newer. Released HFS builds without these APIs cannot load the plugin. Plugin API remains 14.
 
 ## Installation
 
 Once published, open HFS Admin → Plugins → Get more, search for **Media search**, and install it.
-Open frontend **Search → More filters → Media tags** and enter the text to find, a duration range, or both. Minimum and maximum duration are inclusive and optional; enter seconds, `m:ss` or `h:mm:ss` (for example `3:00` to `5:00`). Duration also works on audio without tags.
+Open frontend **Search → More filters → Media tags** to combine text, duration, musical key and BPM filters. Duration bounds accept seconds, `m:ss` or `h:mm:ss` (for example `3:00` to `5:00`). Duration also works on audio without tags. Key matches the complete stored value regardless of case (for example `Am` or `8A`). Duration and BPM bounds are inclusive and optional. BPM accepts positive numbers such as `128` or `128.5`.
 Use the **Options button on this plugin's row** in Admin's installed plugins list to clean old index records.
 
-MP3 (ID3), FLAC, Ogg/Opus, M4A/M4B, AAC, WAV, AIFF and WMA are recognized. Actual tags depend on the file and container. Files without these tags do not match. Corrupt or unreadable media cause partial results and can be retried by repeating the search.
+MP3 (ID3), FLAC, Ogg/Opus, M4A/M4B, AAC, WAV, AIFF and WMA are recognized. Key and BPM support depends on how the tags are stored, such as embedded ID3 in WAV or Vorbis comments in FLAC. Files missing a requested tag do not match. Corrupt or unreadable media cause partial results and can be retried by repeating the search.
 The plugin reads existing metadata; it never edits the audio or its tags. FFmpeg is not required. The parser is bundled for the server only; no parsing library is downloaded by the browser.
 
 ## Index and partial results
 
-Tags and duration are stored persistently by physical path, modification time and file size. Unchanged files reuse the index across plugin/server restarts. Existing records without duration are refreshed once. Changes that preserve both timestamp and size cannot be detected.
+Tags and duration are stored persistently by physical path, modification time and file size. Unchanged files reuse the index across plugin/server restarts. Older records are refreshed in the background so they can answer key and BPM searches. Changes that preserve both timestamp and size cannot be detected.
 
 With Directory cache enabled, completed directory snapshots and watcher updates feed a serial background queue. A plugin started after the cache is built receives existing directories too.
 Without Directory cache, only media-tag searches discover and queue candidates; browsing and name-only searches do not parse files.
