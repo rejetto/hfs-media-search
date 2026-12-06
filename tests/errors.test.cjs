@@ -5,7 +5,7 @@ const { runInNewContext } = require('node:vm')
 const { setImmediate } = require('node:timers/promises')
 
 for (const code of ['ENOENT', 'EACCES'])
-    test(`${code} keeps indexing retryable${code === 'ENOENT' ? ' without logging' : ' and logs the error'}`, async t => {
+    test(`${code} keeps indexing retryable${code === 'ENOENT' ? ' without reporting an error' : ' and reports the error'}`, async t => {
         const logs = [], exports = {}
         let directory
         const stats = { isFile: () => true, mtimeMs: 1, size: 1 }
@@ -27,7 +27,7 @@ for (const code of ['ENOENT', 'EACCES'])
         directory({ path: '/music', entries: [{ name: 'track.mp3', stats }] })
         await setImmediate()
         assert.equal(plugin.customRest.get_status().busy, false)
-        assert.equal(plugin.customRest.get_status().errors, true)
+        assert.equal(plugin.customRest.get_status().errors, code !== 'ENOENT')
         assert.equal(logs.length, code === 'ENOENT' ? 0 : 1)
         if (logs.length) assert.equal(logs[0][2], code)
         directory({ path: '/music', entries: [{ name: 'track.mp3', stats }] })

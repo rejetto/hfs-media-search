@@ -186,10 +186,12 @@ exports.init = async api => {
                     failures.delete(source)
                 }
                 catch (error) {
-                    if (!stopped) {
+                    // a file removed while it was waiting in the queue is not a failure: there's nothing left to index
+                    if (error.code === 'ENOENT')
+                        failures.delete(source)
+                    else if (!stopped) {
                         failures.add(source)
-                        if (error.code !== 'ENOENT')
-                            api.log("Cannot read media tags:", source, error.message)
+                        api.log("Cannot read media tags:", source, error.message)
                     }
                 }
             }
