@@ -1,2 +1,7 @@
 node_modules/
+.idea/
 dist/storage/
+
+# Playwright artifacts
+/test-results/
+/playwright-report/

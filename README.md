@@ -39,4 +39,7 @@ English and Italian are included for search and Admin controls. HFS's selected l
 Run `npm ci` and `npm run build`. The build bundles `music-metadata` and includes dependency license notices in `dist/THIRD_PARTY_LICENSES.txt`. All distributed files live under `dist/`.
 
 For a local checkout, link `dist` into `~/.hfs/plugins/media-search`, then enable it in Admin.
-Run `npm test` with a built HFS checkout at `../hfs`, or set `HFS_ROOT`. Integration fixtures use real tagged audio generated with FFmpeg (needed for tests only).
+Run `npm test` with a built HFS checkout at `../../hfs`, or set `HFS_ROOT`. Integration fixtures use real tagged audio generated with FFmpeg (needed for tests only).
+
+Run `npm install` and `npx playwright install` once, then `npm run test-ui` for browser integration tests.
+These tests use this repository’s `dist` and a built HFS checkout at `../../hfs`; set `HFS_ROOT` to use another checkout.
