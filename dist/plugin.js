@@ -1,6 +1,6 @@
 exports.description = "Search audio files by tags, duration, key and BPM"
 exports.version = 1
-exports.apiRequired = 14
+exports.versionRequired = "3.5.0-alpha2"
 exports.repo = "rejetto/hfs-media-search"
 exports.frontend_js = "main.js"
 exports.admin_js = "admin.js"

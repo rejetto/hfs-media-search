@@ -2,7 +2,7 @@
 
 Search audio files by their existing title, artist, album, genre, musical key and BPM tags, or by duration. Text matching is a case-insensitive substring within title, artist, album and genre. Filenames are a separate HFS search filter.
 
-Requires an HFS 3.4.0 development build with plugin-search and directory-cache subscriptions, plus Node.js 22 or newer. Released HFS builds without these APIs cannot load the plugin. Plugin API remains 14.
+Requires HFS 3.5.0-alpha2 or newer and Node.js 22 or newer.
 
 ## Installation
 
