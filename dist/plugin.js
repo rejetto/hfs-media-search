@@ -1,7 +1,10 @@
 exports.description = "Search audio files by tags, duration, key and BPM"
-exports.version = 1
+exports.version = 1.1
 exports.versionRequired = "3.5.0-alpha2"
 exports.repo = "rejetto/hfs-media-search"
+exports.changelog = [
+    { "version": 1.1, "message": "MP3 files with a damaged APEv2 tag are now searchable by their ID3v2 tags." }
+]
 exports.frontend_js = "main.js"
 exports.admin_js = "admin.js"
 exports.config = {}

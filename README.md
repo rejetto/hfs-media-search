@@ -10,7 +10,7 @@ Once published, open HFS Admin → Plugins → Get more, search for **Media sear
 Open frontend **Search → More filters → Media tags** to combine text, duration, musical key and BPM filters. Duration bounds accept seconds, `m:ss` or `h:mm:ss` (for example `3:00` to `5:00`). Duration also works on audio without tags. Key matches the complete stored value regardless of case (for example `Am` or `8A`). Duration and BPM bounds are inclusive and optional. BPM accepts positive numbers such as `128` or `128.5`.
 Use the **Options button on this plugin's row** in Admin's installed plugins list to clean old index records.
 
-MP3 (ID3), FLAC, Ogg/Opus, M4A/M4B, AAC, WAV, AIFF and WMA are recognized. Key and BPM support depends on how the tags are stored, such as embedded ID3 in WAV or Vorbis comments in FLAC. Files missing a requested tag do not match. Corrupt or unreadable media cause partial results and can be retried by repeating the search.
+MP3 (ID3), FLAC, Ogg/Opus, M4A/M4B, AAC, WAV, AIFF and WMA are recognized. Key and BPM support depends on how the tags are stored, such as embedded ID3 in WAV or Vorbis comments in FLAC. Files missing a requested tag do not match. If a trailing APEv2 tag is damaged, the plugin retries with the leading ID3v2 tags. Files that still cannot be read cause partial results and can be retried by repeating the search.
 The plugin reads existing metadata; it never edits the audio or its tags. FFmpeg is not required. The parser is bundled for the server only; no parsing library is downloaded by the browser.
 
 ## Index and partial results
